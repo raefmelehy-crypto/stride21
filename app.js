@@ -57,6 +57,7 @@
   }
   function todayISO() { return P.iso(new Date()); }
   var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var SHORT = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function dLabel(iso, withDay) {
     var d = P.parseDate(iso);
@@ -193,7 +194,7 @@
     var tenK = p.tenK ? toEn(fmtDur(p.tenK)) : '';
     return '<section class="setup">' +
       (state && state.profile ? '<button class="back" data-act="cancel-setup">رجوع</button>' : '') +
-      '<h2>' + (state && state.profile ? 'تعديل الخطة' : 'خمسة أسئلة وتجهز خطتك') + '</h2>' +
+      '<h2>' + (state && state.profile ? 'تعديل الخطة' : 'أسئلة قليلة وتجهز خطتك') + '</h2>' +
       '<form id="setup" novalidate>' +
       field('اسمك', '<input name="name" autocomplete="given-name" maxlength="30" value="' + esc(p.name || '') + '" placeholder="الاسم الأول">') +
       field('أطول مسافة تجرينها الآن (كم)', '<input name="currentLong" inputmode="decimal" value="' + esc(p.currentLong != null ? p.currentLong : 10) + '">') +
@@ -211,6 +212,7 @@
       '</form></section>';
   }
   function field(label, input, hint) {
+    if (input.indexOf('class="seg') >= 0) return '<div class="field"><span class="lbl">' + label + '</span>' + input + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>';
     return '<label class="field"><span class="lbl">' + label + '</span>' + input + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</label>';
   }
   function bindSetup() {
@@ -259,7 +261,7 @@
   function workoutCard(d, opts) {
     var w = describe(d.w), done = hasLog(d.date), isToday = d.date === todayISO();
     var html = '<article class="card wo ' + d.w.type + (done ? ' done' : '') + '">' +
-      '<div class="row between"><span class="chip">' + C.PHASES[d.phase] + ' · الأسبوع ' + ar(d.week) + '</span>' +
+      '<div class="row between"><span class="chip">' + C.PHASES[d.phase] + '، الأسبوع ' + ar(d.week) + '</span>' +
       (done ? '<span class="chip ok">تم</span>' : '') + '</div>' +
       '<h3>' + w.title + (w.km ? ' <span class="km">' + kmTxt(w.km) + ' كم</span>' : '') + '</h3>' +
       '<ul class="steps">' + w.lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>' +
@@ -298,7 +300,7 @@
     var hero = '<section class="card hero">' + ring(best / P.HM, kmTxt(best), 'من ٢١٫١ كم') +
       '<div class="herotxt">' + (daysLeft > 0 ? '<p class="big">' + daysWord(daysLeft) + '</p><p class="muted">على ' + (plan.raceIsReal ? 'نصف الماراثون' : 'أول ٢١٫١ كم لك') + '</p>' :
         daysLeft === 0 ? '<p class="big neon">اليوم!</p><p class="muted">يوم الـ٢١٫١ كم</p>' : '<p class="big">مبروك</p><p class="muted">انتهت الخطة</p>') +
-      '<p class="muted small">أطول جري لكِ: ' + kmTxt(best) + ' كم · سلسلة الالتزام: ' + ar(streak()) + '</p></div></section>';
+      '<p class="muted small">أطول جري لكِ: ' + kmTxt(best) + ' كم، سلسلة الالتزام: ' + ar(streak()) + '</p></div></section>';
     var main;
     if (!d && t < plan.start) {
       main = '<h2 class="sec">خطتك تبدأ ' + dLabel(plan.start) + '</h2>' + workoutCard(dayMap[plan.start], {});
@@ -311,7 +313,7 @@
       var tm = dayMap[P.iso(P.addDays(P.parseDate(t), 1))];
       if (tm) {
         var tw = describe(tm.w);
-        main += '<p class="next">غدًا: <b>' + tw.title + '</b>' + (tw.km ? ' · ' + kmTxt(tw.km) + ' كم' : '') + '</p>';
+        main += '<p class="next">غدًا: <b>' + tw.title + '</b>' + (tw.km ? '، ' + kmTxt(tw.km) + ' كم' : '') + '</p>';
       }
       main += weekStrip(d.week);
     }
@@ -325,8 +327,8 @@
     return '<div class="strip">' + dd.map(function (x) {
       var dn = P.parseDate(x.date).getDay(), done = hasLog(x.date), rest = x.w.type === 'rest';
       var cls = (x.date === t ? ' now' : '') + (done ? ' done' : rest ? ' rest' : x.date < t ? ' miss' : '');
-      return '<button class="sd' + cls + '" data-act="day" data-date="' + x.date + '"><span>' + WD[dn].replace('ال', '').slice(0, 3) + '</span><b>' +
-        (rest ? '·' : kmTxt(x.w.km)) + '</b></button>';
+      return '<button class="sd' + cls + '" data-act="day" data-date="' + x.date + '"><span>' + SHORT[dn] + '</span><b>' +
+        (rest ? 'راحة' : kmTxt(x.w.km)) + '</b></button>';
     }).join('') + '</div>';
   }
 
@@ -334,7 +336,7 @@
   function planHTML() {
     var t = todayISO(), curW = (dayMap[t] || {}).week || (t < plan.start ? 1 : plan.N);
     var head = '<h1 class="title">خطتك</h1><section class="card">' +
-      '<p>' + ar(plan.N) + ' أسبوعًا · من ' + dLabel(plan.start, false) + ' إلى ' + dLabel(plan.race, false) + '</p>' +
+      '<p>' + ar(plan.N) + ' أسبوعًا، من ' + dLabel(plan.start, false) + ' إلى ' + dLabel(plan.race, false) + '</p>' +
       '<p class="muted small">أطول جري قبل السباق: ' + kmTxt(plan.reached) + ' كم، ثم أسبوع تهدئة، ثم الـ٢١٫١ كم كاملة يوم السباق. أسابيع التخفيف مقصودة.</p>' +
       (plan.short ? '<p class="warn small">الوقت المتاح أقل من ٨ أسابيع، لذلك الخطة مضغوطة. استمعي لجسمك جيدًا، ولا مانع من المشي في أجزاء من السباق.</p>' : '') +
       '</section>';
@@ -343,13 +345,13 @@
       var doneRuns = dd.filter(function (x) { return x.w.type !== 'rest' && hasLog(x.date); }).length;
       var runs = dd.filter(function (x) { return x.w.type !== 'rest'; }).length;
       return '<details class="week' + (wk.week === curW ? ' current' : '') + (wk.end < t ? ' past' : '') + '"' + (wk.week === curW ? ' open' : '') + '>' +
-        '<summary><span><b>الأسبوع ' + ar(wk.week) + '</b> · ' + C.PHASES[wk.phase] + '</span>' +
-        '<span class="muted small">الطويل ' + kmTxt(wk.long) + ' · المجموع ' + kmTxt(wk.km) + ' كم · ' + ar(doneRuns) + '/' + ar(runs) + '</span></summary>' +
+        '<summary><span><b>الأسبوع ' + ar(wk.week) + '</b>، ' + C.PHASES[wk.phase] + '</span>' +
+        '<span class="muted small">الطويل ' + kmTxt(wk.long) + ' كم، المجموع ' + kmTxt(wk.km) + ' كم، نُفّذ ' + ar(doneRuns) + ' من ' + ar(runs) + '</span></summary>' +
         dd.map(function (x) {
           var w = describe(x.w), done = hasLog(x.date);
           return '<button class="dayrow' + (x.date === t ? ' now' : '') + (done ? ' done' : '') + '" data-act="day" data-date="' + x.date + '">' +
             '<span class="dname">' + dLabel(x.date) + '</span>' +
-            '<span class="dwo"><i class="dot ' + x.w.type + '"></i>' + w.title + (w.km ? ' · ' + kmTxt(w.km) + ' كم' : '') + (x.strength && x.strength !== 'M' ? ' + قوة' : '') + '</span>' +
+            '<span class="dwo"><i class="dot ' + x.w.type + '"></i>' + w.title + (w.km ? '، ' + kmTxt(w.km) + ' كم' : '') + (x.strength && x.strength !== 'M' ? ' + قوة' : '') + '</span>' +
             '<span class="dst">' + (done ? '✓' : '') + '</span></button>';
         }).join('') + '</details>';
     }).join('');
@@ -361,7 +363,7 @@
     var list = [['warm', C.WARMUP], ['A', C.STRENGTH.A], ['B', C.STRENGTH.B], ['cool', C.COOLDOWN], ['M', C.STRENGTH.M]];
     return '<h1 class="title">التمارين</h1><p class="muted">تمارين القوة مرتان في الأسبوع تقلل الإصابات وتحافظ على شكل الجري في آخر الكيلومترات.</p>' +
       list.map(function (x) {
-        return '<button class="card tile" data-act="routine" data-id="' + x[0] + '"><b>' + x[1].name + '</b><span class="muted small">' + ar(x[1].items.length) + ' تمارين · حوالي ' + ar(x[1].mins) + ' دقيقة</span></button>';
+        return '<button class="card tile" data-act="routine" data-id="' + x[0] + '"><b>' + x[1].name + '</b><span class="muted small">' + ar(x[1].items.length) + ' تمارين، حوالي ' + ar(x[1].mins) + ' دقيقة</span></button>';
       }).join('');
   }
   function routineById(id) { return id === 'warm' ? C.WARMUP : id === 'cool' ? C.COOLDOWN : C.STRENGTH[id]; }
@@ -384,8 +386,8 @@
       '<p class="legend small"><span class="lg tgt"></span>المخطط <span class="lg act"></span>ما جريتِه <span class="lg goal"></span>٢١٫١ كم</p></section>' +
       '<section class="card"><div class="row between"><h3>سجل الجري</h3><button class="mini" data-act="log" data-date="' + t + '">+ إضافة</button></div>' +
       (recent.length ? recent.map(function (l) {
-        return '<div class="logrow"><div><b>' + kmTxt(l.km) + ' كم</b> · ' + fmtDur(l.sec) + (l.km && l.sec ? ' · ' + fmtPace(l.sec / l.km) + '/كم' : '') +
-          '<br><span class="muted small">' + dLabel(l.date) + ' · ' + C.FEEL[(l.feel || 3) - 1] + (l.pain ? ' · ألم' : '') + (l.note ? ' · ' + esc(l.note) : '') + '</span></div>' +
+        return '<div class="logrow"><div><b>' + kmTxt(l.km) + ' كم</b>، ' + fmtDur(l.sec) + (l.km && l.sec ? '، ' + fmtPace(l.sec / l.km) + '/كم' : '') +
+          '<br><span class="muted small">' + dLabel(l.date) + '، ' + C.FEEL[(l.feel || 3) - 1] + (l.pain ? '، ألم' : '') + (l.note ? '، ' + esc(l.note) : '') + '</span></div>' +
           '<button class="mini ghost" data-act="del-log" data-id="' + l.id + '" aria-label="حذف">حذف</button></div>';
       }).join('') : '<p class="muted">لا يوجد جري مسجل بعد. أول تسجيل يبدأ الرسم البياني.</p>') +
       '</section>';
@@ -420,8 +422,8 @@
     }).join('') + '<p class="muted small">دقيقة لكل كم. الزمن المتوقع لنصف الماراثون الآن: حوالي ' + fmtDur(pz.hmTime) + '، ويتحسن مع التدريب.</p>' :
       '<p class="muted small">أضيفي زمن الـ١٠ كم من «تعديل الخطة» لتظهر سرعات كل تمرين. بدونه، اعتمدي على وصف المجهود في كل تمرين.</p>';
     return '<h1 class="title">المزيد</h1>' +
-      '<section class="card"><h3>' + esc(p.name) + '</h3><p class="muted small">' + ar(p.runsPerWeek) + ' أيام جري في الأسبوع · البداية ' + dLabel(p.startDate, false) +
-      ' · ' + (p.raceDate ? 'السباق ' + dLabel(p.raceDate) : 'الهدف ' + dLabel(plan.race)) + '</p>' +
+      '<section class="card"><h3>' + esc(p.name) + '</h3><p class="muted small">' + ar(p.runsPerWeek) + ' أيام جري في الأسبوع، البداية ' + dLabel(p.startDate, false) +
+      '، ' + (p.raceDate ? 'السباق ' + dLabel(p.raceDate) : 'الهدف ' + dLabel(plan.race)) + '</p>' +
       '<button class="btn ghost" data-act="edit">تعديل الخطة</button></section>' +
       '<section class="card"><h3>سرعاتك</h3>' + paceRows + '</section>' +
       '<section class="card"><h3>نصائح مهمة</h3>' + C.TIPS.map(function (t) { return '<details class="tipd"><summary>' + t.t + '</summary><p>' + t.b + '</p></details>'; }).join('') + '</section>' +
@@ -431,7 +433,7 @@
       '<button class="btn ghost" data-act="import">استرجاع نسخة</button></div><input type="file" id="importFile" accept="application/json,.json" hidden></section>' +
       '<section class="card"><h3>للأمان</h3><p class="small">هذه الخطة إرشادية عامة وليست بديلًا عن رأي طبي. لو ظهر ألم في الصدر أو دوخة أو ضيق نفس غير معتاد أثناء الجري، توقفي فورًا واطلبي المساعدة.</p>' +
       '<button class="btn danger" data-act="reset">' + (resetArmed ? 'اضغطي مرة ثانية لمسح كل شيء' : 'مسح كل البيانات') + '</button></section>' +
-      '<p class="center muted small">Stride 21 · صُنع كهدية، بلا إعلانات وبلا حسابات</p>';
+      '<p class="center muted small">Stride 21، صُنع كهدية، بلا إعلانات وبلا حسابات</p>';
   }
 
   /* ---------------- modals ---------------- */
@@ -525,7 +527,7 @@
   function openTimer() {
     var d = dayMap[todayISO()], w = d ? describe(d.w) : null;
     T = { running: false, acc: 0, since: 0, dist: 0, last: null, laps: [], samples: [], watch: null, wake: null, voice: true, kmSaid: 0, gps: 'off', tick: null };
-    openModal('<div class="timer"><p class="muted">' + (w ? w.title + (w.km ? ' · ' + kmTxt(w.km) + ' كم' : '') : 'جري حر') + '</p>' +
+    openModal('<div class="timer"><p class="muted">' + (w ? w.title + (w.km ? '، ' + kmTxt(w.km) + ' كم' : '') : 'جري حر') + '</p>' +
       '<div class="clock" id="tClock">٠:٠٠</div>' +
       '<div class="tstats"><div><span class="muted small">المسافة</span><b id="tDist">٠٫٠٠</b><span class="small">كم</span></div>' +
       '<div><span class="muted small">متوسط السرعة</span><b id="tAvg">--</b><span class="small">د/كم</span></div>' +
@@ -600,7 +602,7 @@
       var cur = { t: timerElapsed(), d: T.dist };
       T.laps.push(cur);
       var li = document.createElement('li');
-      li.textContent = 'لفة ' + ar(T.laps.length) + ': ' + fmtDur((cur.t - prev.t) / 1000) + ' · ' + ar(((cur.d - prev.d) / 1000).toFixed(2)) + ' كم';
+      li.textContent = 'لفة ' + ar(T.laps.length) + ': ' + fmtDur((cur.t - prev.t) / 1000) + '، ' + ar(((cur.d - prev.d) / 1000).toFixed(2)) + ' كم';
       document.getElementById('tLaps').prepend(li);
     } else if (act === 't-end') {
       var sec = timerElapsed() / 1000, km = T.dist / 1000;

@@ -100,11 +100,11 @@ input[type=date]{direction:ltr;text-align:right}
 .next b{color:var(--tx)}
 .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
 .sd{background:var(--s1);border:1.5px solid var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-height:56px}
-.sd span{font-size:.7rem;color:var(--mu)}
-.sd b{font-size:.92rem}
+.sd span{font-size:.62rem;color:var(--mu);white-space:nowrap}
+.sd b{font-size:.85rem}
 .sd.now{border-color:var(--neon)}
 .sd.done{background:#1d3d2a;border-color:#2f6a46}
-.sd.rest b{color:var(--mu)}
+.sd.rest b{color:var(--mu);font-size:.7rem;font-weight:500}
 .sd.miss{opacity:.55}
 .tip h4{color:var(--neon);margin-bottom:4px}
 .tip p{color:var(--mu);font-size:.92rem}
