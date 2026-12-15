@@ -364,7 +364,7 @@
     var list = [['warm', C.WARMUP], ['A', C.STRENGTH.A], ['B', C.STRENGTH.B], ['cool', C.COOLDOWN], ['M', C.STRENGTH.M]];
     return '<h1 class="title">التمارين</h1><p class="muted">تمارين القوة مرتان في الأسبوع تقلل الإصابات وتحافظ على شكل الجري في آخر الكيلومترات.</p>' +
       list.map(function (x) {
-        return '<button class="card tile" data-act="routine" data-id="' + x[0] + '"><b>' + x[1].name + '</b><span class="muted small">' + ar(x[1].items.length) + ' تمارين، حوالي ' + ar(x[1].mins) + ' دقيقة</span></button>';
+        return '<button class="card tile" data-act="routine" data-id="' + x[0] + '"><b>' + x[1].name + '</b><span class="muted small">' + ar(x[1].items.length) + ' تمارين، حوالي ' + mins(x[1].mins) + '</span></button>';
       }).join('');
   }
   function routineById(id) { return id === 'warm' ? C.WARMUP : id === 'cool' ? C.COOLDOWN : C.STRENGTH[id]; }
