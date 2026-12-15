@@ -1,6 +1,6 @@
 /* Stride 21 service worker: offline app shell */
-var CACHE = 'stride21-v2';
-var SHELL = ['./', 'index.html', 'styles.css?v=2', 'plan.js?v=2', 'content.js?v=2', 'app.js?v=2',
+var CACHE = 'stride21-v3';
+var SHELL = ['./', 'index.html', 'styles.css?v=3', 'plan.js?v=3', 'content.js?v=3', 'app.js?v=3',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

@@ -57,6 +57,7 @@
   }
   function todayISO() { return P.iso(new Date()); }
   var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function mins(n) { return ar(n) + (n >= 3 && n <= 10 ? ' دقائق' : ' دقيقة'); }
   var SHORT = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function dLabel(iso, withDay) {
@@ -269,7 +270,7 @@
       (w.pace ? '<p class="pace">السرعة المقترحة: <b>' + w.pace + '</b></p>' : '');
     if (d.strength) {
       var s = C.STRENGTH[d.strength], sk = d.date + ':s', sd = !!state.checks[sk];
-      html += '<div class="sub row between"><span>+ ' + s.name + ' (' + ar(s.mins) + ' دقيقة)</span>' +
+      html += '<div class="sub row between"><span>+ ' + s.name + ' (' + mins(s.mins) + ')</span>' +
         '<span class="row gap"><button class="mini" data-act="routine" data-id="' + d.strength + '">افتحي</button>' +
         '<button class="mini' + (sd ? ' on' : '') + '" data-act="check" data-key="' + sk + '">' + (sd ? 'تم' : 'علّمي تم') + '</button></span></div>';
     }
