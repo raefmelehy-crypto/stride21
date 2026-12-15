@@ -137,12 +137,54 @@
     return n;
   }
 
+  /* ---------------- badges ---------------- */
+  var BADGES = [
+    { id: 'first', n: '١', t: 'أول خطوة', d: 'سجّلتِ أول جري في الخطة', ok: function () { return state.logs.length >= 1; } },
+    { id: 'l12', n: '١٢', t: 'أبعد من العادة', d: 'جري ١٢ كم أو أكثر', ok: function () { return longest() >= 12; } },
+    { id: 'l15', n: '١٥', t: 'نصف الطريق وزيادة', d: 'جري ١٥ كم أو أكثر', ok: function () { return longest() >= 15; } },
+    { id: 'l18', n: '١٨', t: 'على الأبواب', d: 'جري ١٨ كم أو أكثر', ok: function () { return longest() >= 18; } },
+    { id: 'l21', n: '٢١', t: 'نصف ماراثون', d: 'جري ٢١٫١ كم كاملة', ok: function () { return longest() >= 21.05; } },
+    { id: 's7', n: '٧', t: 'أسبوع التزام', d: 'سلسلة التزام ٧ أيام', ok: function () { return streak() >= 7; } },
+    { id: 's21', n: '٢١', t: 'عادة ثابتة', d: 'سلسلة التزام ٢١ يومًا', ok: function () { return streak() >= 21; } },
+    { id: 't50', n: '٥٠', t: 'خمسون كيلو', d: 'مجموع جري ٥٠ كم', ok: function () { return totalKm() >= 50; } },
+    { id: 't100', n: '١٠٠', t: 'نادي المئة', d: 'مجموع جري ١٠٠ كم', ok: function () { return totalKm() >= 100; } },
+    { id: 't250', n: '٢٥٠', t: 'ماكينة جري', d: 'مجموع جري ٢٥٠ كم', ok: function () { return totalKm() >= 250; } },
+    { id: 'g5', n: '٥', t: 'رجلين حديد', d: '٥ تمارين قوة منفذة', ok: function () { return strengthDone() >= 5; } },
+    { id: 'g15', n: '١٥', t: 'قوة ثابتة', d: '١٥ تمرين قوة منفذ', ok: function () { return strengthDone() >= 15; } }
+  ];
+  function strengthDone() { return Object.keys(state.checks || {}).filter(function (k) { return state.checks[k] && /:s$/.test(k); }).length; }
+  function earnedNow() { return BADGES.filter(function (b) { try { return b.ok(); } catch (e) { return false; } }).map(function (b) { return b.id; }); }
+  function newBadges() {
+    if (!plan) return [];
+    var have = state.badges || (state.badges = {}), fresh = [];
+    earnedNow().forEach(function (id) { if (!have[id]) { have[id] = todayISO(); fresh.push(id); } });
+    if (fresh.length) save();
+    return fresh;
+  }
+  function medal(b, on, big) {
+    return '<div class="medal' + (on ? ' on' : '') + (big ? ' big' : '') + '"><div class="mface"><b>' + b.n + '</b></div>' +
+      (big ? '' : '<span class="mt">' + b.t + '</span>') + '</div>';
+  }
+  function showBadges(ids) {
+    if (!ids.length) return;
+    var bs = ids.map(function (id) { return BADGES.filter(function (b) { return b.id === id; })[0]; });
+    setTimeout(function () {
+      openModal('<div class="unlock"><p class="kicker">شارة جديدة</p>' + medal(bs[0], true, true) + '<h2>' + bs[0].t + '</h2><p class="muted">' + bs[0].d + '</p>' +
+        (bs.length > 1 ? '<p class="small">ومعها ' + (bs.length - 1 === 1 ? 'شارة أخرى' : ar(bs.length - 1) + ' شارات أخرى') + ' في صفحة التقدم</p>' : '') +
+        '<button class="btn big" data-act="close">يلا نكمل</button></div>');
+      if (window.FX) { FX.chime('badge'); FX.rain(); FX.haptic([30, 60, 30]); }
+    }, 1400);
+  }
+  function soundOn() { return state && state.sound !== false; }
+
   /* ---------------- shell ---------------- */
   var ICONS = {
     today: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',
     plan: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     gym: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
     progress: '<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/>',
+    sound: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    mute: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>',
     more: '<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>'
   };
   function icon(name) { return '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">' + ICONS[name] + '</svg>'; }
@@ -165,6 +207,19 @@
       var cur = $app.querySelector('details.current');
       if (cur) setTimeout(function () { cur.scrollIntoView({ block: 'start' }); window.scrollBy(0, -12); }, 30);
     } else window.scrollTo(0, 0);
+    animateIn();
+  }
+  function animateIn() {
+    var bar = $app.querySelector('.ring .bar');
+    if (bar) {
+      var full = bar.getAttribute('data-to');
+      if (window.FX && !FX.reduce) {
+        bar.setAttribute('stroke-dasharray', '0 400');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { bar.setAttribute('stroke-dasharray', full); }); });
+      }
+      var lb = $app.querySelector('.ring [data-count]');
+      if (lb && window.FX) FX.countUp(lb, parseFloat(lb.dataset.count), parseFloat(lb.dataset.count) % 1 ? 1 : 0);
+    }
   }
 
   /* ---------------- welcome & setup ---------------- */
@@ -179,7 +234,7 @@
         '<button class="link" data-act="install">كيف أثبّته؟</button></div>';
     }
     return '<section class="welcome">' +
-      '<img class="logo" src="icon-512.png" alt="" width="132" height="132">' +
+      '<div class="art"><img src="hero.webp" alt="" width="1280" height="720" onerror="this.onerror=null;this.src=\'hero.jpg\'"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>' +
       '<p class="kicker">هدية لخطوتك القادمة</p>' +
       '<h1>من ١٠ كم اليوم<br>إلى <span class="neon">٢١٫١ كم</span> يوم السباق</h1>' +
       '<p class="lead">خطة تتدرج معك أسبوعًا بأسبوع: تمرين كل يوم، ومؤقت للجري، وتمارين قوة، ومتابعة لتقدمك حتى خط النهاية.</p>' +
@@ -248,16 +303,22 @@
       else { state.profile = prof; delete state.step; }
       save(); view = 'today'; render();
       toast(isNew ? 'خطتك جاهزة. بالتوفيق!' : 'تم تحديث الخطة، وسجلّك محفوظ كما هو');
+      if (isNew && window.FX) { setTimeout(function () { FX.rain(); FX.chime('badge'); FX.haptic(30); }, 250); }
     });
   }
 
   /* ---------------- today ---------------- */
   function greeting() { var h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; }
-  function ring(frac, label, sub) {
-    var r = 52, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
-    return '<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + r + '" class="track"/>' +
-      '<circle cx="60" cy="60" r="' + r + '" class="bar" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 60 60)"/></svg>' +
-      '<div class="ringtxt"><b>' + label + '</b><span>' + sub + '</span></div></div>';
+  function ring(frac, val, sub) {
+    var r = 52, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac)), da = (c * f).toFixed(1) + ' ' + c.toFixed(1);
+    var ticks = [10, 15, 21.1].map(function (k) {
+      var a = (k / P.HM) * 2 * Math.PI - Math.PI / 2;
+      return '<circle class="tick' + (val >= k - 0.05 ? ' hit' : '') + '" cx="' + (60 + r * Math.cos(a)).toFixed(1) + '" cy="' + (60 + r * Math.sin(a)).toFixed(1) + '" r="3"/>';
+    }).join('');
+    return '<div class="ring' + (f >= 1 ? ' full' : '') + '"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2c4"/><stop offset="1" stop-color="#ddf247"/></linearGradient></defs>' +
+      '<circle cx="60" cy="60" r="' + r + '" class="track"/>' +
+      '<circle cx="60" cy="60" r="' + r + '" class="bar" stroke="url(#rg)" stroke-dasharray="' + da + '" data-to="' + da + '" transform="rotate(-90 60 60)"/>' + ticks + '</svg>' +
+      '<div class="ringtxt"><b data-count="' + (Math.round(val * 10) / 10) + '">' + kmTxt(val) + '</b><span>' + sub + '</span></div></div>';
   }
   function workoutCard(d, opts) {
     var w = describe(d.w), done = hasLog(d.date), isToday = d.date === todayISO();
@@ -292,16 +353,17 @@
     var daysLeft = P.daysBetween(P.parseDate(t), P.parseDate(plan.race));
     var lg = longest(), base = state.profile.currentLong;
     var best = Math.max(lg, base);
-    var top = '<header class="hello"><div><p class="muted">' + greeting() + '</p><h1>' + name + '</h1></div>' +
-      '<img src="icon-192.png" alt="" class="mini-logo" width="44" height="44"></header>';
+    var top = '<header class="hello"><div class="hart" aria-hidden="true"></div><div><p class="muted">' + greeting() + '</p><h1>' + name + '</h1></div>' +
+      '<button class="iconbtn" data-act="sound" aria-label="' + (soundOn() ? 'كتم الصوت' : 'تشغيل الصوت') + '">' + icon(soundOn() ? 'sound' : 'mute') + '</button></header>';
     if (!isStandalone() && !state.hideInstall) {
       top += '<div class="banner"><span>ثبّتي التطبيق على الشاشة الرئيسية ليفتح كتطبيق عادي.</span>' +
         '<span class="row gap"><button class="mini" data-act="install">كيف؟</button><button class="mini ghost" data-act="hide-install" aria-label="إخفاء">×</button></span></div>';
     }
-    var hero = '<section class="card hero">' + ring(best / P.HM, kmTxt(best), 'من ٢١٫١ كم') +
+    var hero = '<section class="card hero">' + ring(best / P.HM, best, 'من ٢١٫١ كم') +
       '<div class="herotxt">' + (daysLeft > 0 ? '<p class="big">' + daysWord(daysLeft) + '</p><p class="muted">على ' + (plan.raceIsReal ? 'نصف الماراثون' : 'أول ٢١٫١ كم لك') + '</p>' :
         daysLeft === 0 ? '<p class="big neon">اليوم!</p><p class="muted">يوم الـ٢١٫١ كم</p>' : '<p class="big">مبروك</p><p class="muted">انتهت الخطة</p>') +
-      '<p class="muted small">أطول جري لكِ: ' + kmTxt(best) + ' كم، سلسلة الالتزام: ' + ar(streak()) + '</p></div></section>';
+      '<p class="muted small">أطول جري لكِ: ' + kmTxt(best) + ' كم</p>' +
+      '<p class="streak' + (streak() >= 3 ? ' hot' : '') + '"><span class="flame"></span>سلسلة الالتزام: <b>' + ar(streak()) + '</b></p></div></section>';
     var main;
     if (!d && t < plan.start) {
       main = '<h2 class="sec">خطتك تبدأ ' + dLabel(plan.start) + '</h2>' + workoutCard(dayMap[plan.start], {});
@@ -381,7 +443,10 @@
       ['تمارين منفذة', ar(doneRuns) + ' من ' + ar(pastRuns.length)], ['عدد مرات الجري', ar(state.logs.length)]
     ];
     var recent = state.logs.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 40);
-    return '<h1 class="title">التقدم</h1>' +
+    var have = state.badges || {}, got = BADGES.filter(function (b) { return have[b.id]; }).length;
+    var badges = '<section class="card"><div class="row between"><h3>الشارات</h3><span class="chip">' + ar(got) + ' من ' + ar(BADGES.length) + '</span></div>' +
+      '<div class="medals">' + BADGES.map(function (b) { return '<button class="mbtn" data-act="badge" data-id="' + b.id + '">' + medal(b, !!have[b.id]) + '</button>'; }).join('') + '</div></section>';
+    return '<h1 class="title">التقدم</h1>' + badges +
       '<section class="stats">' + stats.map(function (s) { return '<div class="stat"><span class="muted small">' + s[0] + '</span><b>' + s[1] + '</b></div>'; }).join('') + '</section>' +
       '<section class="card"><h3>الجري الطويل أسبوعًا بأسبوع</h3>' + chartSVG() +
       '<p class="legend small"><span class="lg tgt"></span>المخطط <span class="lg act"></span>ما جريتِه <span class="lg goal"></span>٢١٫١ كم</p></section>' +
@@ -426,6 +491,8 @@
       '<section class="card"><h3>' + esc(p.name) + '</h3><p class="muted small">' + ar(p.runsPerWeek) + ' أيام جري في الأسبوع، البداية ' + dLabel(p.startDate, false) +
       '، ' + (p.raceDate ? 'السباق ' + dLabel(p.raceDate) : 'الهدف ' + dLabel(plan.race)) + '</p>' +
       '<button class="btn ghost" data-act="edit">تعديل الخطة</button></section>' +
+      '<section class="card"><div class="row between"><div><h3>الصوت والاحتفالات</h3><p class="muted small">صوت تشجيع ونغمة عند إنهاء التمرين وفتح الشارات</p></div>' +
+      '<button class="toggle' + (soundOn() ? ' on' : '') + '" data-act="sound" aria-pressed="' + soundOn() + '"><span></span></button></div></section>' +
       '<section class="card"><h3>سرعاتك</h3>' + paceRows + '</section>' +
       '<section class="card"><h3>نصائح مهمة</h3>' + C.TIPS.map(function (t) { return '<details class="tipd"><summary>' + t.t + '</summary><p>' + t.b + '</p></details>'; }).join('') + '</section>' +
       '<section class="card"><h3>التثبيت والنسخ الاحتياطي</h3>' +
@@ -504,11 +571,23 @@
       var dd = dayMap[date];
       state.logs.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: date, km: Math.round(km * 100) / 100, sec: Math.round(sec),
         feel: parseInt(f.querySelector('.seg .on').dataset.v, 10), pain: pain, note: f.elements.note.value.trim().slice(0, 120), type: dd ? dd.w.type : null });
+      var prevBest = longestBefore(date, km);
       save(); render();
+      var fresh = newBadges();
       if (pain) openModal('<h2>سلامتك أولًا</h2><p>الألم الحقيقي إشارة لا يصح تجاهلها.</p><ul class="steps"><li>خذي يومين راحة أو مشي خفيف بدل الجري</li>' +
         '<li>لو الألم يزيد مع الجري أو يجعلك تعرجين، أو استمر أكثر من يومين، استشيري طبيبًا أو أخصائي علاج طبيعي</li>' +
         '<li>عند العودة، ابدئي بجري سهل أقصر ولا تعوّضي ما فات</li></ul><button class="btn" data-act="close">فهمت</button>');
-      else toast(km >= 21 ? 'نصف ماراثون كامل! فخورين بيكِ' : km > longestBefore(date, km) ? 'رقم جديد لأطول جري لكِ. برافو!' : 'تم الحفظ. أحسنتِ');
+      else {
+        var big = km >= 21.05, rec = km > prevBest;
+        toast(big ? 'نصف ماراثون كامل! فخورين بيكِ' : rec ? 'رقم جديد لأطول جري لكِ. برافو!' : 'تم الحفظ. أحسنتِ');
+        if (window.FX) {
+          if (big) { FX.rain(); FX.voice('half'); } else if (rec) { FX.burst({ count: 170 }); FX.voice('record'); } else { FX.burst(); FX.voice('finish'); }
+          FX.haptic([20, 40, 20]);
+        }
+        showBadges(fresh);
+        return;
+      }
+      showBadges(fresh);
     });
   }
   function longestBefore(date, km) {
@@ -587,7 +666,7 @@
       T.voice = document.getElementById('tVoice').checked;
       if (!T.running) {
         T.running = true; T.since = Date.now(); T.last = null;
-        if (T.watch === null) { startGps(); say('بدأنا. بالتوفيق'); } else say('استكمال');
+        if (T.watch === null) { startGps(); if (soundOn() && window.FX) FX.voice('start'); else say('بدأنا. بالتوفيق'); } else say('استكمال');
         if (!T.tick) T.tick = setInterval(tickTimer, 250);
         wake();
         document.getElementById('tStart').textContent = 'إيقاف مؤقت';
@@ -678,8 +757,21 @@
       case 'routine': routineModal(el.dataset.id); break;
       case 'check':
         var wasOpen = !$modal.hidden, dk = el.dataset.key.split(':')[0];
-        state.checks[el.dataset.key] = !state.checks[el.dataset.key]; save(); render();
+        state.checks[el.dataset.key] = !state.checks[el.dataset.key]; save();
+        var nowOn = state.checks[el.dataset.key], rect = el.getBoundingClientRect();
+        render();
         if (wasOpen) dayModal(dk);
+        if (nowOn && window.FX) { FX.burst({ x: rect.left + rect.width / 2, y: rect.top, count: 60, spread: .7 }); FX.voice('strength'); FX.haptic(25); showBadges(newBadges()); }
+        break;
+      case 'sound':
+        state.sound = !soundOn(); save(); if (window.FX) { FX.setSound(state.sound); if (state.sound) FX.chime('tap'); }
+        render(); toast(state.sound ? 'الصوت شغال' : 'الصوت مكتوم');
+        break;
+      case 'badge':
+        var bb = BADGES.filter(function (b) { return b.id === el.dataset.id; })[0], hv = (state.badges || {})[bb.id];
+        openModal('<div class="unlock">' + medal(bb, !!hv, true) + '<h2>' + bb.t + '</h2><p class="muted">' + bb.d + '</p>' +
+          '<p class="small">' + (hv ? 'حصلتِ عليها ' + dLabel(hv) : 'لم تُفتح بعد. كل خطوة تقربك منها.') + '</p><button class="btn" data-act="close">تمام</button></div>');
+        if (hv && window.FX) FX.burst({ count: 50, spread: .6 });
         break;
       case 'log': logModal(el.dataset.date || todayISO()); break;
       case 'timer': openTimer(); break;
@@ -704,7 +796,10 @@
 
   /* ---------------- boot ---------------- */
   if (state && state.step === 'setup' && state.profile) delete state.step;
+  if (window.FX) { FX.setSound(soundOn()); }
+  if (state && state.profile && !state.badges) { rebuild(); state.badges = {}; earnedNow().forEach(function (id) { state.badges[id] = todayISO(); }); save(); }
   render();
+  if (window.FX && state && state.profile) setTimeout(FX.preload, 1500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () { });
   }
