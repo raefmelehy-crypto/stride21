@@ -244,7 +244,7 @@
         tr('<button class="link" data-act="install">كيف أثبّته؟</button></div>');
     }
     return '<section class="welcome">' + '<div class="wtop"><span class="vpill">' + tr('الإصدار ٢') + '</span>' + langBtn('langpill') + '</div>' +
-      '<div class="art"><img src="hero.webp" alt="" width="1280" height="720" onerror="this.onerror=null;this.src=\'hero.jpg\'"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>' +
+      '<div class="art"><img src="hero.webp" alt="" width="960" height="1200" onerror="this.onerror=null;this.src=\'hero.jpg\'"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>' +
       tr('<p class="kicker">هدية لخطوتك القادمة</p>') +
       tr('<h1>من ١٠ كم اليوم<br>إلى <span class="neon">٢١٫١ كم</span> يوم السباق</h1>') +
       tr('<p class="lead">خطة تتدرج معك أسبوعًا بأسبوع: تمرين كل يوم، ومؤقت للجري، وتمارين قوة، ومتابعة لتقدمك حتى خط النهاية.</p>') +
