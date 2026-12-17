@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var COLORS = ['#ddf247', '#ddf247', '#b8f25a', '#7ef2c4', '#ffffff', '#f2d847'];
+  var COLORS = ['#ff6fb1', '#ff6fb1', '#ff8cc6', '#c9a7ff', '#ffffff', '#ddf247'];
 
   /* ---------- confetti (canvas, no library) ---------- */
   var cv = null, ctx = null, parts = [], raf = 0;
@@ -86,7 +86,7 @@
 
   /* ---------- count-up numbers (Arabic digits) ---------- */
   var AR = '٠١٢٣٤٥٦٧٨٩';
-  function arNum(v, dec) { return v.toFixed(dec).replace(/[0-9]/g, function (d) { return AR[d]; }).replace('.', '٫'); }
+  function arNum(v, dec) { var s = v.toFixed(dec); if (document.documentElement.lang === 'en') return s; return s.replace(/[0-9]/g, function (d) { return AR[d]; }).replace('.', '٫'); }
   function countUp(el, to, dec, ms) {
     if (!el) return; dec = dec || 0;
     if (reduce) { el.textContent = arNum(to, dec); return; }
